@@ -162,7 +162,7 @@
 * Funktionen
 * Parameter
 * Skripte ausführbar machen
-* Praxisprojekt: Automatische Playlist (`.m3u`) erstellen
+* Praxisprojekt: Begrüßungs Skrip für Linux-Werksatt erstellen
 
 ---
 
