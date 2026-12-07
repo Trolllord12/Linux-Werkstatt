@@ -25,7 +25,7 @@
 |       2 | Dateirechte, Berechtigungen & Dateitypen | Abgeschlossen |
 |       3 | Prozesse                                 | Abgeschlossen |
 |       4 | Paketverwaltung                          | Abgeschlossen |
-|       5 | Hardware & Systeminformationen           |     Offen     |
+|       5 | Hardware & Systeminformationen           | Abgeschlossen |
 |       6 | Bash-Skripte                             |     Offen     |
 |       7 | Git                                      |     Offen     |
 |       8 | Praxisprojekte                           |     Offen     |
@@ -132,7 +132,7 @@
 
 # Lektion 5 – Hardware & Systeminformationen
 
-**Status:** Offen
+**Status:** Abgeschlossen
 
 ## Themen
 
