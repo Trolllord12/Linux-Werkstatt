@@ -66,19 +66,19 @@ Kleinere Projekte (ca. 30–90 Minuten), die bereits gelernte Inhalte praktisch 
 
 - 🟡 🛠 Backup-Skript für einen Ordner
 - 🟡 🛠 Logdateien nach Fehlern durchsuchen
-- 🟡 🛠 Eigenes Terminal-Menü erstellen
+- 🟢 🛠 Eigenes Terminal-Menü erstellen
 - 🟡 🛠 Dateien automatisch sortieren
 - 🟡 🛠 Dateiduplikate finden
 - 🟡 🛠 Speicherplatz-Analyse eines Systems
 - 🟡 🛠 Benutzer- und Gruppenverwaltung üben
 - 🟡 🛠 Dateirechte eines Projekts korrekt setzen
-- 🟡 🛠 Eigenes Cheatsheet automatisch erstellen
+- 🟢 🛠 Eigenes Cheatsheet automatisch erstellen
 - 🟡 🛠 Systeminformationen sammeln und als Bericht speichern
-- 🟡 🛠 Kleiner Passwortgenerator
+- 🟢 🛠 Kleiner Passwortgenerator
 - 🟡 🛠 Verzeichnisbaum automatisch dokumentieren
-- 🟡 🛠 Automatische Projektordner erstellen
-- 🟡 🛠 Einfache To-do-Liste im Terminal
-- 🟡 🛠 Shell-Skript mit Benutzerabfragen
+- 🟢 🛠 Automatische Projektordner erstellen
+- 🟢 🛠 Einfache To-do-Liste im Terminal
+- 🟢 🛠 Shell-Skript mit Benutzerabfragen
 - 🟡 🛠 Termux einrichten
 - 🟡 🛠 Linux-System dokumentieren
 - 🟢 🛠 Prozessmanager im Terminal
