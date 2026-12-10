@@ -1,0 +1,169 @@
+#!/usr/bin/env bash
+
+# ==========================================
+# Linux-Werkstatt-Assistent
+# Modul: Login und Benutzerprofil
+# ==========================================
+
+PROFIL_DATEI="$SCRIPT_DIR/daten/profil.conf"
+
+PASSWORT_DATEI="$SCRIPT_DIR/daten/passwort.hash"
+
+profil_erstellen() {
+    echo
+    echo "===== Benutzerprofil erstellen ====="
+    echo
+
+    read -r -p "Wie möchtest du genannt werden? " benutzername
+
+    if [[ -z "$benutzername" ]]; then
+        echo "Der Name darf nicht leer sein."
+        return 1
+    fi
+
+    read -r -p "Wie alt bist du? " alter
+
+    if [[ ! "$alter" =~ ^[0-9]+$ ]]; then
+        echo "Bitte gib ein gültiges Alter ein."
+        return 1
+    fi
+
+    echo
+    echo "Profil erfolgreich erstellt."
+    echo "Name: $benutzername"
+    echo "Alter: $alter"
+
+    profil_speichern
+}
+
+profil_speichern() {
+    mkdir -p "$(dirname "$PROFIL_DATEI")"
+
+    {
+        echo "Name=$benutzername"
+        echo "Alter=$alter"
+    } >"$PROFIL_DATEI"
+
+    echo "Profil wurde gespeichert."
+}
+
+profil_laden() {
+    if [[ ! -f "$PROFIL_DATEI" ]]; then
+        echo "Noch kein Benutzerprofil vorhanden."
+        profil_erstellen
+        return $?
+    fi
+
+    benutzername=""
+    alter=""
+
+    while IFS='=' read -r schluessel wert; do
+        case "$schluessel" in
+            Name) benutzername="$wert" ;;
+            Alter) alter="$wert" ;;
+        esac
+    done <"$PROFIL_DATEI"
+
+    if [[ -z "$benutzername" || ! "$alter" =~ ^[0-9]+$ ]]; then
+        echo "Das Benutzerprofil ist unvollständig oder ungültig."
+        return 1
+    fi
+
+    echo
+    echo "Willkommen zurück, $benutzername!"
+    echo "Alter: $alter"
+}
+
+passwort_erstellen() {
+    echo
+    echo "===== Passwort festlegen ====="
+    echo
+
+    while true; do
+        IFS= read -r -s -p "Neues Passwort: " passwort
+        echo
+
+        IFS= read -r -s -p "Passwort wiederholen: " passwort_wiederholung
+        echo
+
+        if [[ -z "$passwort" ]]; then
+            echo "Das Passwort darf nicht leer sein."
+            continue
+        fi
+
+        break
+    done
+
+    if passwort_speichern; then
+        echo "Passwort wurde erfolgreich gespeichert."
+    else
+        echo "Fehler beim Speichern des Passworts."
+        unset passwort passwort_wiederholung
+        return 1
+    fi
+
+    unset passwort passwort_wiederholung
+}
+
+passwort_speichern() {
+    local salt
+
+    salt=$(openssl rand -hex 16) || return 1
+    openssl passwd -6 -salt "$salt" -stdin <<<"$passwort" >"$PASSWORT_DATEI" || return 1
+    chmod 600 "$PASSWORT_DATEI"
+    echo "Passwort-Hash wurde gespeichert."
+}
+
+passwort_prüfen() {
+    if [[ ! -f "$PASSWORT_DATEI" ]]; then
+        echo "Es wurde noch kein Passwort eingerichtet."
+        return 1
+    fi
+
+    local gespeicherter_hash
+    local salt
+    local berechneter_hash
+
+    IFS= read -r gespeicherter_hash <"$PASSWORT_DATEI"
+
+    salt=$(cut -d '$' -f3 <<<"$gespeicherter_hash")
+
+    if [[ -z "$salt" ]]; then
+        echo "Der gespeicherte Passwort-Hash ist ungültig."
+        return 1
+    fi
+
+    while true; do
+        echo
+        IFS= read -r -s -p "Passwort: " passwort
+        echo
+
+        berechneter_hash=$(openssl passwd -6 -salt "$salt" -stdin <<<"$passwort")
+
+        if [[ "$berechneter_hash" == "$gespeicherter_hash" ]]; then
+            echo "Anmeldung erfolgreich."
+            unset passwort
+            return 0
+        fi
+
+        echo "Falsches Passwort. Bitte erneut versuchen."
+    done
+}
+
+passwort_ändern() {
+    echo
+    echo "===== Passwort ändern ====="
+
+    echo
+    echo "Bitte bestätige zuerst dein bisheriges Passwort."
+
+    if ! passwort_prüfen; then
+        echo "Passwortänderung abgebrochen."
+        return 1
+    fi
+
+    echo
+    echo "Jetzt kannst du ein neues Passwort festlegen."
+
+    passwort_erstellen
+}
