@@ -5,7 +5,10 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/modules/login.sh"
 
 if [[ "${1:-}" == "--menu" && "${WERKSTATT_AUTHENTICATED:-}" == "1" ]]; then
-    :
+    if ! profil_laden; then
+        echo "Benutzerprofil konnte nicht geladen werden."
+        exit 1
+    fi
 else
     if ! login_start; then
         echo "Anmeldung fehlgeschlagen oder Einrichtung abgebrochen."
@@ -22,6 +25,9 @@ hauptmenue() {
     echo "       LINUX-WERKSTATT"
     echo "       Persönlicher Assistent"
     echo "======================================"
+    echo
+    echo "Willkommen zurück, $benutzername!"
+    echo "Alter: $alter"
     echo
     echo "Version: $VERSION"
     echo

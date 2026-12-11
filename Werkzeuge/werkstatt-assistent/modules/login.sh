@@ -105,10 +105,6 @@ profil_laden() {
         echo "Das Benutzerprofil ist unvollständig oder ungültig."
         return 1
     fi
-
-    echo
-    echo "Willkommen zurück, $benutzername!"
-    echo "Alter: $alter"
 }
 passwort_speichern() {
     local salt
