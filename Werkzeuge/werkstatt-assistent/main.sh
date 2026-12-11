@@ -4,9 +4,13 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 source "$SCRIPT_DIR/modules/login.sh"
 
-if ! login_start; then
-    echo "Anmeldung fehlgeschlagen oder Einrichtung abgebrochen."
-    exit 1
+if [[ "${1:-}" == "--menu" && "${WERKSTATT_AUTHENTICATED:-}" == "1" ]]; then
+    :
+else
+    if ! login_start; then
+        echo "Anmeldung fehlgeschlagen oder Einrichtung abgebrochen."
+        exit 1
+    fi
 fi
 
 VERSION="0.1"
