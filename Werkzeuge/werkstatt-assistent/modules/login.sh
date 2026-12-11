@@ -57,6 +57,33 @@ profil_speichern() {
     echo "Profil wurde gespeichert."
 }
 
+profil_erstellen() {
+    echo
+    echo "===== Benutzerprofil erstellen ====="
+    echo
+
+    read -r -p "Wie möchtest du genannt werden? " benutzername
+
+    if [[ -z "$benutzername" ]]; then
+        echo "Der Name darf nicht leer sein."
+        return 1
+    fi
+
+    read -r -p "Wie alt bist du? " alter
+
+    if [[ ! "$alter" =~ ^[0-9]+$ ]]; then
+        echo "Bitte gib ein gültiges Alter ein."
+        return 1
+    fi
+
+    echo
+    echo "Profil erfolgreich erstellt."
+    echo "Name: $benutzername"
+    echo "Alter: $alter"
+
+    profil_speichern
+}
+
 profil_laden() {
     if [[ ! -f "$PROFIL_DATEI" ]]; then
         echo "Noch kein Benutzerprofil vorhanden."
@@ -83,38 +110,6 @@ profil_laden() {
     echo "Willkommen zurück, $benutzername!"
     echo "Alter: $alter"
 }
-
-passwort_erstellen() {
-    echo
-    echo "===== Passwort festlegen ====="
-    echo
-
-    while true; do
-        IFS= read -r -s -p "Neues Passwort: " passwort
-        echo
-
-        IFS= read -r -s -p "Passwort wiederholen: " passwort_wiederholung
-        echo
-
-        if [[ -z "$passwort" ]]; then
-            echo "Das Passwort darf nicht leer sein."
-            continue
-        fi
-
-        break
-    done
-
-    if passwort_speichern; then
-        echo "Passwort wurde erfolgreich gespeichert."
-    else
-        echo "Fehler beim Speichern des Passworts."
-        unset passwort passwort_wiederholung
-        return 1
-    fi
-
-    unset passwort passwort_wiederholung
-}
-
 passwort_speichern() {
     local salt
 
