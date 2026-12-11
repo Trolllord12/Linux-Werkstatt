@@ -4,7 +4,10 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 source "$SCRIPT_DIR/modules/login.sh"
 
-profil_laden
+if ! login_start; then
+    echo "Anmeldung fehlgeschlagen oder Einrichtung abgebrochen."
+    exit 1
+fi
 
 VERSION="0.1"
 
@@ -41,7 +44,7 @@ while true; do
         4) echo "Projektverwaltung - noch nicht verfügbar" ;;
         5) echo "Schnellzugriffe - noch nicht verfügbar" ;;
         6)
-            passwort_ändern
+            passwort_aendern
             ;;
         0)
             echo "Linux-Werkstatt wird beendet."

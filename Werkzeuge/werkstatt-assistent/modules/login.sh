@@ -9,31 +9,41 @@ PROFIL_DATEI="$SCRIPT_DIR/daten/profil.conf"
 
 PASSWORT_DATEI="$SCRIPT_DIR/daten/passwort.hash"
 
-profil_erstellen() {
+passwort_erstellen() {
     echo
-    echo "===== Benutzerprofil erstellen ====="
+    echo "===== Passwort festlegen ====="
     echo
 
-    read -r -p "Wie möchtest du genannt werden? " benutzername
+    while true; do
+        IFS= read -r -s -p "Neues Passwort: " passwort
+        echo
 
-    if [[ -z "$benutzername" ]]; then
-        echo "Der Name darf nicht leer sein."
+        IFS= read -r -s -p "Passwort wiederholen: " passwort_wiederholung
+        echo
+
+        if [[ -z "$passwort" ]]; then
+            echo "Das Passwort darf nicht leer sein."
+            continue
+        fi
+
+        if [[ "$passwort" != "$passwort_wiederholung" ]]; then
+            echo "Die Passwörter stimmen nicht überein."
+            continue
+        fi
+
+        break
+    done
+
+    if passwort_speichern; then
+        echo "Passwort wurde erfolgreich gespeichert."
+    else
+        echo "Fehler beim Speichern des Passworts."
+        unset passwort passwort_wiederholung
         return 1
     fi
 
-    read -r -p "Wie alt bist du? " alter
-
-    if [[ ! "$alter" =~ ^[0-9]+$ ]]; then
-        echo "Bitte gib ein gültiges Alter ein."
-        return 1
-    fi
-
-    echo
-    echo "Profil erfolgreich erstellt."
-    echo "Name: $benutzername"
-    echo "Alter: $alter"
-
-    profil_speichern
+    unset passwort passwort_wiederholung
+    return 0
 }
 
 profil_speichern() {
@@ -114,7 +124,7 @@ passwort_speichern() {
     echo "Passwort-Hash wurde gespeichert."
 }
 
-passwort_prüfen() {
+passwort_pruefen() {
     if [[ ! -f "$PASSWORT_DATEI" ]]; then
         echo "Es wurde noch kein Passwort eingerichtet."
         return 1
@@ -150,14 +160,14 @@ passwort_prüfen() {
     done
 }
 
-passwort_ändern() {
+passwort_aendern() {
     echo
     echo "===== Passwort ändern ====="
 
     echo
     echo "Bitte bestätige zuerst dein bisheriges Passwort."
 
-    if ! passwort_prüfen; then
+    if ! passwort_pruefen; then
         echo "Passwortänderung abgebrochen."
         return 1
     fi
@@ -166,4 +176,44 @@ passwort_ändern() {
     echo "Jetzt kannst du ein neues Passwort festlegen."
 
     passwort_erstellen
+}
+
+login_start() {
+    echo
+    echo "===== LINUX-WERKSTATT LOGIN ====="
+
+    if [[ -f "$PROFIL_DATEI" && -f "$PASSWORT_DATEI" ]]; then
+
+        if ! passwort_pruefen; then
+            return 1
+        fi
+
+        if ! profil_laden; then
+            return 1
+        fi
+
+    elif [[ ! -e "$PROFIL_DATEI" && ! -e "$PASSWORT_DATEI" ]]; then
+
+        echo "Ersteinrichtung wird gestartet."
+
+        if ! profil_erstellen; then
+            return 1
+        fi
+
+        if ! passwort_erstellen; then
+            return 1
+        fi
+
+        echo
+        echo "Benutzerkonto erfolgreich eingerichtet."
+
+    else
+
+        echo "Fehler: Profil und Passwortdatei passen nicht zusammen."
+        echo "Bitte überprüfe den Datenordner."
+        return 1
+
+    fi
+
+    return 0
 }
